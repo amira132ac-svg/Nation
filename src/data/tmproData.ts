@@ -145,20 +145,30 @@ export interface SuperleagueClub {
 
 export interface SuperleagueMatchLeg {
   legNumber: 1 | 2;
+  teamAName: string;
   teamAScore: number;
+  teamBName: string;
   teamBScore: number;
-  isTechnical?: boolean;
+  isForfeit?: boolean;
+  rawText: string;
 }
 
 export interface SuperleaguePairingResult {
   id: string;
-  week: number;
   division: SuperleagueDivisionId;
-  teamAId: string;
+  headerTitle: string;
   teamAName: string;
-  teamBId: string;
   teamBName: string;
   legs: [SuperleagueMatchLeg, SuperleagueMatchLeg];
+}
+
+export interface SuperleagueStandingRow {
+  rank: number;
+  team: string;
+  played: number;
+  wins: number;
+  points: number;
+  division: SuperleagueDivisionId;
 }
 
 export interface SuperleagueScheduledPairing {
@@ -169,7 +179,6 @@ export interface SuperleagueScheduledPairing {
   teamAName: string;
   teamBId: string;
   teamBName: string;
-  completedResult?: SuperleaguePairingResult;
 }
 
 export interface SuperleagueWeekSchedule {
@@ -181,28 +190,14 @@ export interface SuperleagueWeekSchedule {
   league2Pairings: SuperleagueScheduledPairing[];
 }
 
-export interface SuperleagueStandingRow {
-  rank: number;
-  club: SuperleagueClub;
-  played: number;
-  wins: number;
-  draws: number;
-  losses: number;
-  goalsFor: number;
-  goalsAgainst: number;
-  goalDifference: number;
-  points: number;
-  form: ('W' | 'D' | 'L')[];
-}
-
 export const SUPERLEAGUE_LEAGUE_1_CLUBS: SuperleagueClub[] = [
-  { id: 'vipers', name: 'VIPERS (WARRIORS)', shortName: 'VIPERS', division: 'league1' },
-  { id: 'nooshmak', name: 'NOOSHMAK SAZI', shortName: 'NOOSHMAK', division: 'league1' },
   { id: 'avengers', name: 'AVENGERS', shortName: 'AVENGERS', division: 'league1' },
-  { id: 'capitan', name: 'CAPITAN FC', shortName: 'CAPITAN', division: 'league1' },
-  { id: 'hadi-kojast', name: 'HADI KOJAST', shortName: 'HADI KOJAST', division: 'league1' },
-  { id: 'adab', name: 'FC ADAB', shortName: 'ADAB', division: 'league1' },
+  { id: 'vipers', name: 'VIPERS', shortName: 'VIPERS', division: 'league1' },
+  { id: 'adab', name: 'FC ADAB', shortName: 'FC ADAB', division: 'league1' },
+  { id: 'capitan', name: 'CAPITAN FC', shortName: 'CAPITAN FC', division: 'league1' },
   { id: 'achmaz', name: 'ACHMAZ', shortName: 'ACHMAZ', division: 'league1' },
+  { id: 'nooshmak', name: 'NOOSHMAK', shortName: 'NOOSHMAK', division: 'league1' },
+  { id: 'hadi-kojast', name: 'HADI KOJAST', shortName: 'HADI KOJAST', division: 'league1' },
 ];
 
 export const SUPERLEAGUE_LEAGUE_2_CLUBS: SuperleagueClub[] = [
@@ -211,266 +206,867 @@ export const SUPERLEAGUE_LEAGUE_2_CLUBS: SuperleagueClub[] = [
   { id: 'guardians', name: 'GUARDIANS', shortName: 'GUARDIANS', division: 'league2' },
   { id: 'messhahr', name: 'MESSHAHR', shortName: 'MESSHAHR', division: 'league2' },
   { id: 'chaeekhoran', name: 'CHAEE KHORAN', shortName: 'CHAEE KHORAN', division: 'league2' },
-  { id: 'bedehkaran', name: 'BEDEHKARAN', shortName: 'BEDEHKAR', division: 'league2' },
+  { id: 'bedehkaran', name: 'BEDEHKARAN', shortName: 'BEDEHKARAN', division: 'league2' },
   { id: 'wlf-og', name: 'WLF OG', shortName: 'WLF OG', division: 'league2' },
 ];
 
 /**
- * Official Sorted Match Results (Week 1, Week 2, Week 3 — All 18 Ties / 36 Matches)
- * Exact scores and technical (فنی) rulings provided by TMPROCLUBS
+ * OFFICIAL LEAGUE 1 STANDINGS
+ * Columns strictly: RANK | TEAM | PLAYED | WINS | POINTS
  */
-export const SUPERLEAGUE_SORTED_RESULTS: SuperleaguePairingResult[] = [
-  // ======================== WEEK 1 ========================
+export const SUPERLEAGUE_LEAGUE_1_STANDINGS: SuperleagueStandingRow[] = [
+  { rank: 1, team: 'AVENGERS', played: 10, wins: 9, points: 27, division: 'league1' },
+  { rank: 2, team: 'VIPERS', played: 10, wins: 7, points: 22, division: 'league1' },
+  { rank: 3, team: 'FC ADAB', played: 10, wins: 7, points: 22, division: 'league1' },
+  { rank: 4, team: 'CAPITAN FC', played: 10, wins: 4, points: 12, division: 'league1' },
+  { rank: 5, team: 'ACHMAZ', played: 10, wins: 3, points: 9, division: 'league1' },
+  { rank: 6, team: 'NOOSHMAK', played: 10, wins: 3, points: 9, division: 'league1' },
+  { rank: 7, team: 'HADI KOJAST', played: 10, wins: 0, points: 0, division: 'league1' },
+];
+
+/**
+ * OFFICIAL LEAGUE 2 STANDINGS
+ * Columns strictly: RANK | TEAM | PLAYED | WINS | POINTS
+ */
+export const SUPERLEAGUE_LEAGUE_2_STANDINGS: SuperleagueStandingRow[] = [
+  { rank: 1, team: 'AFTABESAZI', played: 8, wins: 7, points: 22, division: 'league2' },
+  { rank: 2, team: 'SHAMOOSHAK', played: 8, wins: 7, points: 22, division: 'league2' },
+  { rank: 3, team: 'GUARDIANS', played: 10, wins: 6, points: 21, division: 'league2' },
+  { rank: 4, team: 'MESSHAHR', played: 8, wins: 3, points: 11, division: 'league2' },
+  { rank: 5, team: 'CHAEE KHORAN', played: 10, wins: 3, points: 10, division: 'league2' },
+  { rank: 6, team: 'BEDEHKARAN', played: 8, wins: 0, points: 0, division: 'league2' },
+  { rank: 7, team: 'WLF OG', played: 8, wins: 0, points: 0, division: 'league2' },
+];
+
+export function calculateSuperleagueDivisionStandings(
+  division: SuperleagueDivisionId
+): SuperleagueStandingRow[] {
+  return division === 'league1'
+    ? SUPERLEAGUE_LEAGUE_1_STANDINGS
+    : SUPERLEAGUE_LEAGUE_2_STANDINGS;
+}
+
+/**
+ * LEAGUE 1 RESULTS — ALL RECORDED RESULTS FROM THE BEGINNING
+ * Exact team names, scores, and (FORFEIT) markers preserved verbatim.
+ */
+export const SUPERLEAGUE_LEAGUE_1_RESULTS: SuperleaguePairingResult[] = [
   {
-    id: 'w1-guardians-bedehkaran',
-    week: 1,
-    division: 'league2',
-    teamAId: 'guardians',
-    teamAName: 'Guardians',
-    teamBId: 'bedehkaran',
-    teamBName: 'Bedehkaran',
-    legs: [
-      { legNumber: 1, teamAScore: 6, teamBScore: 0 },
-      { legNumber: 2, teamAScore: 3, teamBScore: 0, isTechnical: true },
-    ],
-  },
-  {
-    id: 'w1-adab-avengers',
-    week: 1,
+    id: 'l1-01-adab-avengers',
     division: 'league1',
-    teamAId: 'adab',
+    headerTitle: 'FC ADAB vs AVENGERS',
     teamAName: 'FC Adab',
-    teamBId: 'avengers',
     teamBName: 'Avengers',
     legs: [
-      { legNumber: 1, teamAScore: 1, teamBScore: 2 },
-      { legNumber: 2, teamAScore: 6, teamBScore: 1 },
+      {
+        legNumber: 1,
+        teamAName: 'FC Adab',
+        teamAScore: 1,
+        teamBName: 'Avengers',
+        teamBScore: 2,
+        rawText: 'Match 1: FC Adab 1-2 Avengers',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'FC Adab',
+        teamAScore: 6,
+        teamBName: 'Avengers',
+        teamBScore: 1,
+        rawText: 'Match 2: FC Adab 6-1 Avengers',
+      },
     ],
   },
   {
-    id: 'w1-shamooshak-wlfog',
-    week: 1,
-    division: 'league2',
-    teamAId: 'shamooshak',
-    teamAName: 'Shamooshak',
-    teamBId: 'wlf-og',
-    teamBName: 'WLF OG',
-    legs: [
-      { legNumber: 1, teamAScore: 3, teamBScore: 1 },
-      { legNumber: 2, teamAScore: 5, teamBScore: 0 },
-    ],
-  },
-  {
-    id: 'w1-messhahr-chaeekhoran',
-    week: 1,
-    division: 'league2',
-    teamAId: 'messhahr',
-    teamAName: 'MesShahr',
-    teamBId: 'chaeekhoran',
-    teamBName: 'ChaeeKhoran',
-    legs: [
-      { legNumber: 1, teamAScore: 0, teamBScore: 3 },
-      { legNumber: 2, teamAScore: 2, teamBScore: 1 },
-    ],
-  },
-  {
-    id: 'w1-capitan-hadikojast',
-    week: 1,
+    id: 'l1-02-capitan-hadikojast',
     division: 'league1',
-    teamAId: 'capitan',
+    headerTitle: 'CAPITAN FC vs HADI KOJAST',
     teamAName: 'Capitan FC',
-    teamBId: 'hadi-kojast',
     teamBName: 'Hadi Kojast',
     legs: [
-      { legNumber: 1, teamAScore: 2, teamBScore: 1 },
-      { legNumber: 2, teamAScore: 4, teamBScore: 0 },
+      {
+        legNumber: 1,
+        teamAName: 'Capitan FC',
+        teamAScore: 2,
+        teamBName: 'Hadi Kojast',
+        teamBScore: 1,
+        rawText: 'Match 1: Capitan FC 2-1 Hadi Kojast',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Capitan FC',
+        teamAScore: 4,
+        teamBName: 'Hadi Kojast',
+        teamBScore: 0,
+        rawText: 'Match 2: Capitan FC 4-0 Hadi Kojast',
+      },
     ],
   },
   {
-    id: 'w1-aftabesazi-wlfog',
-    week: 1,
-    division: 'league2',
-    teamAId: 'aftabesazi',
-    teamAName: 'Aftabesazi',
-    teamBId: 'wlf-og',
-    teamBName: 'WLF OG',
-    legs: [
-      { legNumber: 1, teamAScore: 6, teamBScore: 0 },
-      { legNumber: 2, teamAScore: 6, teamBScore: 1 },
-    ],
-  },
-
-  // ======================== WEEK 2 ========================
-  {
-    id: 'w2-capitan-avengers',
-    week: 2,
+    id: 'l1-03-capitan-avengers',
     division: 'league1',
-    teamAId: 'capitan',
+    headerTitle: 'CAPITAN FC vs AVENGERS',
     teamAName: 'Capitan FC',
-    teamBId: 'avengers',
     teamBName: 'Avengers',
     legs: [
-      { legNumber: 1, teamAScore: 2, teamBScore: 0 },
-      { legNumber: 2, teamAScore: 2, teamBScore: 1 },
+      {
+        legNumber: 1,
+        teamAName: 'Capitan FC',
+        teamAScore: 2,
+        teamBName: 'Avengers',
+        teamBScore: 0,
+        rawText: 'Match 1: Capitan FC 2-0 Avengers',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Capitan FC',
+        teamAScore: 2,
+        teamBName: 'Avengers',
+        teamBScore: 1,
+        rawText: 'Match 2: Capitan FC 2-1 Avengers',
+      },
     ],
   },
   {
-    id: 'w2-nooshmak-achmaz',
-    week: 2,
+    id: 'l1-04-vipers-adab',
     division: 'league1',
-    teamAId: 'nooshmak',
-    teamAName: 'Nooshmak',
-    teamBId: 'achmaz',
-    teamBName: 'Achmaz',
-    legs: [
-      { legNumber: 1, teamAScore: 1, teamBScore: 0 },
-      { legNumber: 2, teamAScore: 0, teamBScore: 1 },
-    ],
-  },
-  {
-    id: 'w2-shamooshak-chaeekhoran',
-    week: 2,
-    division: 'league2',
-    teamAId: 'shamooshak',
-    teamAName: 'Shamooshak',
-    teamBId: 'chaeekhoran',
-    teamBName: 'ChaeeKhoran',
-    legs: [
-      { legNumber: 1, teamAScore: 2, teamBScore: 1 },
-      { legNumber: 2, teamAScore: 1, teamBScore: 0 },
-    ],
-  },
-  {
-    id: 'w2-nooshmak-hadikojast',
-    week: 2,
-    division: 'league1',
-    teamAId: 'nooshmak',
-    teamAName: 'Nooshmak Sazi',
-    teamBId: 'hadi-kojast',
-    teamBName: 'Hadi Kojast',
-    legs: [
-      { legNumber: 1, teamAScore: 3, teamBScore: 0, isTechnical: true },
-      { legNumber: 2, teamAScore: 3, teamBScore: 0, isTechnical: true },
-    ],
-  },
-  {
-    id: 'w2-achmaz-hadikojast',
-    week: 2,
-    division: 'league1',
-    teamAId: 'achmaz',
-    teamAName: 'Achmaz',
-    teamBId: 'hadi-kojast',
-    teamBName: 'Hadi Kojast',
-    legs: [
-      { legNumber: 1, teamAScore: 3, teamBScore: 0, isTechnical: true },
-      { legNumber: 2, teamAScore: 3, teamBScore: 0, isTechnical: true },
-    ],
-  },
-  {
-    id: 'w2-guardians-messhahr',
-    week: 2,
-    division: 'league2',
-    teamAId: 'guardians',
-    teamAName: 'Guardians',
-    teamBId: 'messhahr',
-    teamBName: 'MesShahr',
-    legs: [
-      { legNumber: 1, teamAScore: 1, teamBScore: 1 },
-      { legNumber: 2, teamAScore: 1, teamBScore: 1 },
-    ],
-  },
-  {
-    id: 'w2-vipers-achmaz',
-    week: 2,
-    division: 'league1',
-    teamAId: 'vipers',
+    headerTitle: 'VIPERS vs FC ADAB',
     teamAName: 'VIPERS',
-    teamBId: 'achmaz',
-    teamBName: 'Achmaz',
-    legs: [
-      { legNumber: 1, teamAScore: 3, teamBScore: 0, isTechnical: true },
-      { legNumber: 2, teamAScore: 3, teamBScore: 0, isTechnical: true },
-    ],
-  },
-
-  // ======================== WEEK 3 ========================
-  {
-    id: 'w3-aftabesazi-bedehkaran',
-    week: 3,
-    division: 'league2',
-    teamAId: 'aftabesazi',
-    teamAName: 'Aftabesazi',
-    teamBId: 'bedehkaran',
-    teamBName: 'Bedehkaran',
-    legs: [
-      { legNumber: 1, teamAScore: 3, teamBScore: 0, isTechnical: true },
-      { legNumber: 2, teamAScore: 3, teamBScore: 0, isTechnical: true },
-    ],
-  },
-  {
-    id: 'w3-shamooshak-guardians',
-    week: 3,
-    division: 'league2',
-    teamAId: 'shamooshak',
-    teamAName: 'Shamooshak',
-    teamBId: 'guardians',
-    teamBName: 'Guardians',
-    legs: [
-      { legNumber: 1, teamAScore: 0, teamBScore: 0 },
-      { legNumber: 2, teamAScore: 3, teamBScore: 0 },
-    ],
-  },
-  {
-    id: 'w3-avengers-nooshmak',
-    week: 3,
-    division: 'league1',
-    teamAId: 'avengers',
-    teamAName: 'Avengers',
-    teamBId: 'nooshmak',
-    teamBName: 'Nooshmak Sazi',
-    legs: [
-      { legNumber: 1, teamAScore: 6, teamBScore: 1 },
-      { legNumber: 2, teamAScore: 3, teamBScore: 0, isTechnical: true },
-    ],
-  },
-  {
-    id: 'w3-warriors-adab',
-    week: 3,
-    division: 'league1',
-    teamAId: 'vipers',
-    teamAName: 'Warriors',
-    teamBId: 'adab',
     teamBName: 'FC Adab',
     legs: [
-      { legNumber: 1, teamAScore: 4, teamBScore: 1 },
-      { legNumber: 2, teamAScore: 1, teamBScore: 1 },
+      {
+        legNumber: 1,
+        teamAName: 'VIPERS',
+        teamAScore: 4,
+        teamBName: 'FC Adab',
+        teamBScore: 1,
+        rawText: 'Match 1: VIPERS 4-1 FC Adab',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'VIPERS',
+        teamAScore: 1,
+        teamBName: 'FC Adab',
+        teamBScore: 1,
+        rawText: 'Match 2: VIPERS 1-1 FC Adab',
+      },
     ],
   },
   {
-    id: 'w3-chaeekhoran-wlfog',
-    week: 3,
-    division: 'league2',
-    teamAId: 'chaeekhoran',
-    teamAName: 'ChaeeKhoran',
-    teamBId: 'wlf-og',
-    teamBName: 'WLF OG',
+    id: 'l1-05-avengers-nooshmak',
+    division: 'league1',
+    headerTitle: 'AVENGERS vs NOOSHMAK',
+    teamAName: 'Avengers',
+    teamBName: 'Nooshmak',
     legs: [
-      { legNumber: 1, teamAScore: 3, teamBScore: 0, isTechnical: true },
-      { legNumber: 2, teamAScore: 3, teamBScore: 0 },
+      {
+        legNumber: 1,
+        teamAName: 'Avengers',
+        teamAScore: 6,
+        teamBName: 'Nooshmak',
+        teamBScore: 1,
+        rawText: 'Match 1: Avengers 6-1 Nooshmak',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Avengers',
+        teamAScore: 3,
+        teamBName: 'Nooshmak',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: Avengers 3-0 Nooshmak (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l1-06-vipers-achmaz',
+    division: 'league1',
+    headerTitle: 'VIPERS vs ACHMAZ',
+    teamAName: 'VIPERS',
+    teamBName: 'Achmaz',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'VIPERS',
+        teamAScore: 3,
+        teamBName: 'Achmaz',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 1: VIPERS 3-0 Achmaz (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'VIPERS',
+        teamAScore: 3,
+        teamBName: 'Achmaz',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: VIPERS 3-0 Achmaz (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l1-07-avengers-achmaz',
+    division: 'league1',
+    headerTitle: 'AVENGERS vs ACHMAZ',
+    teamAName: 'Avengers',
+    teamBName: 'Achmaz',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Avengers',
+        teamAScore: 3,
+        teamBName: 'Achmaz',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 1: Avengers 3-0 Achmaz (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Avengers',
+        teamAScore: 3,
+        teamBName: 'Achmaz',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: Avengers 3-0 Achmaz (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l1-08-vipers-hadikojast',
+    division: 'league1',
+    headerTitle: 'VIPERS vs HADI KOJAST',
+    teamAName: 'VIPERS',
+    teamBName: 'Hadi Kojast',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'VIPERS',
+        teamAScore: 3,
+        teamBName: 'Hadi Kojast',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 1: VIPERS 3-0 Hadi Kojast (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'VIPERS',
+        teamAScore: 3,
+        teamBName: 'Hadi Kojast',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: VIPERS 3-0 Hadi Kojast (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l1-09-adab-capitan',
+    division: 'league1',
+    headerTitle: 'FC ADAB vs CAPITAN FC',
+    teamAName: 'FC Adab',
+    teamBName: 'Capitan FC',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'FC Adab',
+        teamAScore: 3,
+        teamBName: 'Capitan FC',
+        teamBScore: 1,
+        rawText: 'Match 1: FC Adab 3-1 Capitan FC',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'FC Adab',
+        teamAScore: 2,
+        teamBName: 'Capitan FC',
+        teamBScore: 1,
+        rawText: 'Match 2: FC Adab 2-1 Capitan FC',
+      },
+    ],
+  },
+  {
+    id: 'l1-10-adab-nooshmak',
+    division: 'league1',
+    headerTitle: 'FC ADAB vs NOOSHMAK',
+    teamAName: 'FC Adab',
+    teamBName: 'Nooshmak',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'FC Adab',
+        teamAScore: 3,
+        teamBName: 'Nooshmak',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 1: FC Adab 3-0 Nooshmak (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'FC Adab',
+        teamAScore: 3,
+        teamBName: 'Nooshmak',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: FC Adab 3-0 Nooshmak (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l1-11-vipers-capitan',
+    division: 'league1',
+    headerTitle: 'VIPERS vs CAPITAN FC',
+    teamAName: 'VIPERS',
+    teamBName: 'Capitan FC',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'VIPERS',
+        teamAScore: 2,
+        teamBName: 'Capitan FC',
+        teamBScore: 0,
+        rawText: 'Match 1: VIPERS 2-0 Capitan FC',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'VIPERS',
+        teamAScore: 2,
+        teamBName: 'Capitan FC',
+        teamBScore: 1,
+        rawText: 'Match 2: VIPERS 2-1 Capitan FC',
+      },
+    ],
+  },
+  {
+    id: 'l1-12-avengers-hadikojast',
+    division: 'league1',
+    headerTitle: 'AVENGERS vs HADI KOJAST',
+    teamAName: 'Avengers',
+    teamBName: 'Hadi Kojast',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Avengers',
+        teamAScore: 3,
+        teamBName: 'Hadi Kojast',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 1: Avengers 3-0 Hadi Kojast (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Avengers',
+        teamAScore: 3,
+        teamBName: 'Hadi Kojast',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: Avengers 3-0 Hadi Kojast (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l1-13-capitan-nooshmak',
+    division: 'league1',
+    headerTitle: 'CAPITAN FC vs NOOSHMAK',
+    teamAName: 'Capitan FC',
+    teamBName: 'Nooshmak',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Capitan FC',
+        teamAScore: 1,
+        teamBName: 'Nooshmak',
+        teamBScore: 0,
+        rawText: 'Match 1: Capitan FC 1-0 Nooshmak',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Capitan FC',
+        teamAScore: 5,
+        teamBName: 'Nooshmak',
+        teamBScore: 0,
+        rawText: 'Match 2: Capitan FC 5-0 Nooshmak',
+      },
     ],
   },
 ];
 
 /**
- * Helper to look up if a scheduled pairing has already been played
+ * LEAGUE 2 RESULTS — ALL RECORDED RESULTS FROM THE BEGINNING
+ * Exact team names, scores, and (FORFEIT) markers preserved verbatim.
  */
-function findPairingResult(team1Id: string, team2Id: string): SuperleaguePairingResult | undefined {
-  return SUPERLEAGUE_SORTED_RESULTS.find(
-    (r) =>
-      (r.teamAId === team1Id && r.teamBId === team2Id) ||
-      (r.teamAId === team2Id && r.teamBId === team1Id)
-  );
-}
+export const SUPERLEAGUE_LEAGUE_2_RESULTS: SuperleaguePairingResult[] = [
+  {
+    id: 'l2-01-guardians-bedehkaran',
+    division: 'league2',
+    headerTitle: 'GUARDIANS vs BEDEHKARAN',
+    teamAName: 'Guardians',
+    teamBName: 'Bedehkaran',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Guardians',
+        teamAScore: 6,
+        teamBName: 'Bedehkaran',
+        teamBScore: 0,
+        rawText: 'Match 1: Guardians 6-0 Bedehkaran',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Guardians',
+        teamAScore: 3,
+        teamBName: 'Bedehkaran',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: Guardians 3-0 Bedehkaran (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l2-02-shamooshak-wlfog',
+    division: 'league2',
+    headerTitle: 'SHAMOOSHAK vs WLF OG',
+    teamAName: 'Shamooshak',
+    teamBName: 'WLF OG',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Shamooshak',
+        teamAScore: 3,
+        teamBName: 'WLF OG',
+        teamBScore: 1,
+        rawText: 'Match 1: Shamooshak 3-1 WLF OG',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Shamooshak',
+        teamAScore: 5,
+        teamBName: 'WLF OG',
+        teamBScore: 0,
+        rawText: 'Match 2: Shamooshak 5-0 WLF OG',
+      },
+    ],
+  },
+  {
+    id: 'l2-03-messhahr-chaeekhoran',
+    division: 'league2',
+    headerTitle: 'MESSHAHR vs CHAEE KHORAN',
+    teamAName: 'Messhahr',
+    teamBName: 'Chaee Khoran',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Messhahr',
+        teamAScore: 0,
+        teamBName: 'Chaee Khoran',
+        teamBScore: 3,
+        rawText: 'Match 1: Messhahr 0-3 Chaee Khoran',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Messhahr',
+        teamAScore: 2,
+        teamBName: 'Chaee Khoran',
+        teamBScore: 1,
+        rawText: 'Match 2: Messhahr 2-1 Chaee Khoran',
+      },
+    ],
+  },
+  {
+    id: 'l2-04-aftabesazi-wlfog',
+    division: 'league2',
+    headerTitle: 'AFTABESAZI vs WLF OG',
+    teamAName: 'Aftabesazi',
+    teamBName: 'WLF OG',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Aftabesazi',
+        teamAScore: 6,
+        teamBName: 'WLF OG',
+        teamBScore: 0,
+        rawText: 'Match 1: Aftabesazi 6-0 WLF OG',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Aftabesazi',
+        teamAScore: 6,
+        teamBName: 'WLF OG',
+        teamBScore: 1,
+        rawText: 'Match 2: Aftabesazi 6-1 WLF OG',
+      },
+    ],
+  },
+  {
+    id: 'l2-05-nooshmak-achmaz',
+    division: 'league2',
+    headerTitle: 'NOOSHMAK vs ACHMAZ',
+    teamAName: 'Nooshmak',
+    teamBName: 'Achmaz',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Nooshmak',
+        teamAScore: 1,
+        teamBName: 'Achmaz',
+        teamBScore: 0,
+        rawText: 'Match 1: Nooshmak 1-0 Achmaz',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Nooshmak',
+        teamAScore: 0,
+        teamBName: 'Achmaz',
+        teamBScore: 1,
+        rawText: 'Match 2: Nooshmak 0-1 Achmaz',
+      },
+    ],
+  },
+  {
+    id: 'l2-06-shamooshak-chaeekhoran',
+    division: 'league2',
+    headerTitle: 'SHAMOOSHAK vs CHAEE KHORAN',
+    teamAName: 'Shamooshak',
+    teamBName: 'Chaee Khoran',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Shamooshak',
+        teamAScore: 2,
+        teamBName: 'Chaee Khoran',
+        teamBScore: 1,
+        rawText: 'Match 1: Shamooshak 2-1 Chaee Khoran',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Shamooshak',
+        teamAScore: 1,
+        teamBName: 'Chaee Khoran',
+        teamBScore: 0,
+        rawText: 'Match 2: Shamooshak 1-0 Chaee Khoran',
+      },
+    ],
+  },
+  {
+    id: 'l2-07-nooshmak-hadikojast',
+    division: 'league2',
+    headerTitle: 'NOOSHMAK SAZI vs HADI KOJAST',
+    teamAName: 'Nooshmak Sazi',
+    teamBName: 'Hadi Kojast',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Nooshmak Sazi',
+        teamAScore: 3,
+        teamBName: 'Hadi Kojast',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 1: Nooshmak Sazi 3-0 Hadi Kojast (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Nooshmak Sazi',
+        teamAScore: 3,
+        teamBName: 'Hadi Kojast',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: Nooshmak Sazi 3-0 Hadi Kojast (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l2-08-achmaz-hadikojast',
+    division: 'league2',
+    headerTitle: 'ACHMAZ vs HADI KOJAST',
+    teamAName: 'Achmaz',
+    teamBName: 'Hadi Kojast',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Achmaz',
+        teamAScore: 3,
+        teamBName: 'Hadi Kojast',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 1: Achmaz 3-0 Hadi Kojast (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Achmaz',
+        teamAScore: 3,
+        teamBName: 'Hadi Kojast',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: Achmaz 3-0 Hadi Kojast (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l2-09-aftabesazi-bedehkaran',
+    division: 'league2',
+    headerTitle: 'AFTABESAZI vs BEDEHKARAN',
+    teamAName: 'Aftabesazi',
+    teamBName: 'Bedehkaran',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Aftabesazi',
+        teamAScore: 3,
+        teamBName: 'Bedehkaran',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 1: Aftabesazi 3-0 Bedehkaran (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Aftabesazi',
+        teamAScore: 3,
+        teamBName: 'Bedehkaran',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: Aftabesazi 3-0 Bedehkaran (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l2-10-guardians-messhahr',
+    division: 'league2',
+    headerTitle: 'GUARDIANS vs MESSHAHR',
+    teamAName: 'Guardians',
+    teamBName: 'Messhahr',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Guardians',
+        teamAScore: 1,
+        teamBName: 'Messhahr',
+        teamBScore: 1,
+        rawText: 'Match 1: Guardians 1-1 Messhahr',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Guardians',
+        teamAScore: 1,
+        teamBName: 'Messhahr',
+        teamBScore: 1,
+        rawText: 'Match 2: Guardians 1-1 Messhahr',
+      },
+    ],
+  },
+  {
+    id: 'l2-11-shamooshak-guardians',
+    division: 'league2',
+    headerTitle: 'SHAMOOSHAK vs GUARDIANS',
+    teamAName: 'Shamooshak',
+    teamBName: 'Guardians',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Shamooshak',
+        teamAScore: 0,
+        teamBName: 'Guardians',
+        teamBScore: 0,
+        rawText: 'Match 1: Shamooshak 0-0 Guardians',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Shamooshak',
+        teamAScore: 3,
+        teamBName: 'Guardians',
+        teamBScore: 0,
+        rawText: 'Match 2: Shamooshak 3-0 Guardians',
+      },
+    ],
+  },
+  {
+    id: 'l2-12-chaeekhoran-wlfog',
+    division: 'league2',
+    headerTitle: 'CHAEE KHORAN vs WLF OG',
+    teamAName: 'Chaee Khoran',
+    teamBName: 'WLF OG',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Chaee Khoran',
+        teamAScore: 3,
+        teamBName: 'WLF OG',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 1: Chaee Khoran 3-0 WLF OG (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Chaee Khoran',
+        teamAScore: 3,
+        teamBName: 'WLF OG',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: Chaee Khoran 3-0 WLF OG (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l2-13-messhahr-bedehkaran',
+    division: 'league2',
+    headerTitle: 'MESSHAHR vs BEDEHKARAN',
+    teamAName: 'Messhahr',
+    teamBName: 'Bedehkaran',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Messhahr',
+        teamAScore: 3,
+        teamBName: 'Bedehkaran',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 1: Messhahr 3-0 Bedehkaran (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Messhahr',
+        teamAScore: 3,
+        teamBName: 'Bedehkaran',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: Messhahr 3-0 Bedehkaran (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l2-14-shamooshak-bedehkaran',
+    division: 'league2',
+    headerTitle: 'SHAMOOSHAK vs BEDEHKARAN',
+    teamAName: 'Shamooshak',
+    teamBName: 'Bedehkaran',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Shamooshak',
+        teamAScore: 3,
+        teamBName: 'Bedehkaran',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 1: Shamooshak 3-0 Bedehkaran (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Shamooshak',
+        teamAScore: 3,
+        teamBName: 'Bedehkaran',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: Shamooshak 3-0 Bedehkaran (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l2-15-aftabesazi-chaeekhoran',
+    division: 'league2',
+    headerTitle: 'AFTABESAZI vs CHAEE KHORAN',
+    teamAName: 'Aftabesazi',
+    teamBName: 'Chaee Khoran',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Aftabesazi',
+        teamAScore: 4,
+        teamBName: 'Chaee Khoran',
+        teamBScore: 3,
+        rawText: 'Match 1: Aftabesazi 4-3 Chaee Khoran',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Aftabesazi',
+        teamAScore: 1,
+        teamBName: 'Chaee Khoran',
+        teamBScore: 1,
+        rawText: 'Match 2: Aftabesazi 1-1 Chaee Khoran',
+      },
+    ],
+  },
+  {
+    id: 'l2-16-guardians-chaeekhoran',
+    division: 'league2',
+    headerTitle: 'GUARDIANS vs CHAEE KHORAN',
+    teamAName: 'Guardians',
+    teamBName: 'Chaee Khoran',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Guardians',
+        teamAScore: 2,
+        teamBName: 'Chaee Khoran',
+        teamBScore: 0,
+        rawText: 'Match 1: Guardians 2-0 Chaee Khoran',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Guardians',
+        teamAScore: 1,
+        teamBName: 'Chaee Khoran',
+        teamBScore: 0,
+        rawText: 'Match 2: Guardians 1-0 Chaee Khoran',
+      },
+    ],
+  },
+  {
+    id: 'l2-17-guardians-wlfog',
+    division: 'league2',
+    headerTitle: 'GUARDIANS vs WLF OG',
+    teamAName: 'Guardians',
+    teamBName: 'WLF OG',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Guardians',
+        teamAScore: 3,
+        teamBName: 'WLF OG',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 1: Guardians 3-0 WLF OG (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Guardians',
+        teamAScore: 3,
+        teamBName: 'WLF OG',
+        teamBScore: 0,
+        isForfeit: true,
+        rawText: 'Match 2: Guardians 3-0 WLF OG (FORFEIT)',
+      },
+    ],
+  },
+  {
+    id: 'l2-18-messhahr-aftabesazi',
+    division: 'league2',
+    headerTitle: 'MESSHAHR vs AFTABESAZI',
+    teamAName: 'Messhahr',
+    teamBName: 'Aftabesazi',
+    legs: [
+      {
+        legNumber: 1,
+        teamAName: 'Messhahr',
+        teamAScore: 0,
+        teamBName: 'Aftabesazi',
+        teamBScore: 3,
+        isForfeit: true,
+        rawText: 'Match 1: Messhahr 0-3 Aftabesazi (FORFEIT)',
+      },
+      {
+        legNumber: 2,
+        teamAName: 'Messhahr',
+        teamAScore: 0,
+        teamBName: 'Aftabesazi',
+        teamBScore: 3,
+        isForfeit: true,
+        rawText: 'Match 2: Messhahr 0-3 Aftabesazi (FORFEIT)',
+      },
+    ],
+  },
+];
+
+export const SUPERLEAGUE_SORTED_RESULTS: SuperleaguePairingResult[] = [
+  ...SUPERLEAGUE_LEAGUE_1_RESULTS,
+  ...SUPERLEAGUE_LEAGUE_2_RESULTS,
+];
 
 function buildScheduledPairing(
   week: number,
@@ -488,13 +1084,9 @@ function buildScheduledPairing(
     teamAName,
     teamBId,
     teamBName,
-    completedResult: findPairingResult(teamAId, teamBId),
   };
 }
 
-/**
- * Official 7-Week Fixture Schedule (Exact match with official schedule graphic)
- */
 export const SUPERLEAGUE_WEEKLY_SCHEDULE: SuperleagueWeekSchedule[] = [
   {
     week: 1,
@@ -534,7 +1126,7 @@ export const SUPERLEAGUE_WEEKLY_SCHEDULE: SuperleagueWeekSchedule[] = [
     league1Rest: 'CAPITAN',
     league2Rest: 'MESSHAHR',
     league1Pairings: [
-      buildScheduledPairing(3, 'league1', 'vipers', 'VIPERS (WARRIORS)', 'adab', 'ADAB'),
+      buildScheduledPairing(3, 'league1', 'vipers', 'VIPERS', 'adab', 'ADAB'),
       buildScheduledPairing(3, 'league1', 'achmaz', 'ACHMAZ', 'hadi-kojast', 'HADI KOJAST'),
       buildScheduledPairing(3, 'league1', 'nooshmak', 'NOOSHMAK', 'avengers', 'AVENGERS'),
     ],
@@ -546,7 +1138,7 @@ export const SUPERLEAGUE_WEEKLY_SCHEDULE: SuperleagueWeekSchedule[] = [
   },
   {
     week: 4,
-    status: 'UPCOMING',
+    status: 'COMPLETED',
     league1Rest: 'NOOSHMAK',
     league2Rest: 'SHAMOOSHAK',
     league1Pairings: [
@@ -562,7 +1154,7 @@ export const SUPERLEAGUE_WEEKLY_SCHEDULE: SuperleagueWeekSchedule[] = [
   },
   {
     week: 5,
-    status: 'UPCOMING',
+    status: 'COMPLETED',
     league1Rest: 'ACHMAZ',
     league2Rest: 'WLF OG',
     league1Pairings: [
@@ -578,7 +1170,7 @@ export const SUPERLEAGUE_WEEKLY_SCHEDULE: SuperleagueWeekSchedule[] = [
   },
   {
     week: 6,
-    status: 'UPCOMING',
+    status: 'IN_PROGRESS',
     league1Rest: 'HADI KOJAST',
     league2Rest: 'CHAEE KHORAN',
     league1Pairings: [
@@ -609,101 +1201,6 @@ export const SUPERLEAGUE_WEEKLY_SCHEDULE: SuperleagueWeekSchedule[] = [
     ],
   },
 ];
-
-/**
- * Compute Live Standings for League 1 or League 2 from SUPERLEAGUE_SORTED_RESULTS
- */
-export function calculateSuperleagueDivisionStandings(
-  division: SuperleagueDivisionId
-): SuperleagueStandingRow[] {
-  const clubs =
-    division === 'league1' ? SUPERLEAGUE_LEAGUE_1_CLUBS : SUPERLEAGUE_LEAGUE_2_CLUBS;
-
-  const statsMap = new Map<string, SuperleagueStandingRow>();
-
-  clubs.forEach((club, index) => {
-    statsMap.set(club.id, {
-      rank: index + 1,
-      club,
-      played: 0,
-      wins: 0,
-      draws: 0,
-      losses: 0,
-      goalsFor: 0,
-      goalsAgainst: 0,
-      goalDifference: 0,
-      points: 0,
-      form: [],
-    });
-  });
-
-  const divisionResults = SUPERLEAGUE_SORTED_RESULTS.filter((r) => r.division === division);
-
-  divisionResults.forEach((pairing) => {
-    const teamA = statsMap.get(pairing.teamAId);
-    const teamB = statsMap.get(pairing.teamBId);
-
-    pairing.legs.forEach((leg) => {
-      const aScore = leg.teamAScore;
-      const bScore = leg.teamBScore;
-
-      if (teamA) {
-        teamA.played += 1;
-        teamA.goalsFor += aScore;
-        teamA.goalsAgainst += bScore;
-        teamA.goalDifference = teamA.goalsFor - teamA.goalsAgainst;
-        if (aScore > bScore) {
-          teamA.wins += 1;
-          teamA.points += 3;
-          teamA.form = [...teamA.form.slice(-4), 'W'];
-        } else if (aScore === bScore) {
-          teamA.draws += 1;
-          teamA.points += 1;
-          teamA.form = [...teamA.form.slice(-4), 'D'];
-        } else {
-          teamA.losses += 1;
-          teamA.form = [...teamA.form.slice(-4), 'L'];
-        }
-      }
-
-      if (teamB) {
-        teamB.played += 1;
-        teamB.goalsFor += bScore;
-        teamB.goalsAgainst += aScore;
-        teamB.goalDifference = teamB.goalsFor - teamB.goalsAgainst;
-        if (bScore > aScore) {
-          teamB.wins += 1;
-          teamB.points += 3;
-          teamB.form = [...teamB.form.slice(-4), 'W'];
-        } else if (bScore === aScore) {
-          teamB.draws += 1;
-          teamB.points += 1;
-          teamB.form = [...teamB.form.slice(-4), 'D'];
-        } else {
-          teamB.losses += 1;
-          teamB.form = [...teamB.form.slice(-4), 'L'];
-        }
-      }
-    });
-  });
-
-  const rows = Array.from(statsMap.values());
-
-  // Sort by: 1. Points, 2. Goal Difference, 3. Goals For, 4. Wins, 5. Fewer Played
-  rows.sort((a, b) => {
-    if (b.points !== a.points) return b.points - a.points;
-    if (b.goalDifference !== a.goalDifference) return b.goalDifference - a.goalDifference;
-    if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
-    if (b.wins !== a.wins) return b.wins - a.wins;
-    if (a.played !== b.played) return a.played - b.played;
-    return a.club.name.localeCompare(b.club.name);
-  });
-
-  return rows.map((row, idx) => ({
-    ...row,
-    rank: idx + 1,
-  }));
-}
 
 /**
  * FC27 OFFICIAL TEAM RANKING (EXACT ORDER & SPELLING — 01 TO 17)

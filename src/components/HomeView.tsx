@@ -529,8 +529,8 @@ export const HomeView: React.FC = () => {
 
                 <p className="text-xs sm:text-sm text-[#BFC6E5] leading-relaxed">
                   {lang === 'fa'
-                    ? 'جدول رده‌بندی زنده لیگ ۱ و لیگ ۲، نتایج بازی‌های هفته اول تا سوم و برنامه کامل ۷ هفته مسابقات.'
-                    : 'Live standings tables for League 1 and League 2, verified match results for Weeks 1–3, and the complete 7-week fixture schedule.'}
+                    ? 'جدول رده‌بندی رسمی لیگ ۱ و لیگ ۲ و تمامی نتایج ثبت‌شده از ابتدای شروع لیگ.'
+                    : 'Official League 1 and League 2 standings and all recorded match results from the start of the league.'}
                 </p>
 
                 {/* Live Standings Leaders Preview */}
@@ -540,10 +540,10 @@ export const HomeView: React.FC = () => {
                       LEAGUE 1 LEADER
                     </div>
                     <div className="font-display font-black text-sm text-white truncate">
-                      #1 CAPITAN FC
+                      #1 AVENGERS
                     </div>
-                    <div className="text-[11px] font-mono-numbers text-emerald-400 font-bold">
-                      12 PTS (4W · GD +8)
+                    <div className="text-[11px] font-mono-numbers text-[#C5A6FF] font-bold">
+                      27 PTS (10P · 9W)
                     </div>
                   </div>
                   <div className="p-3.5 rounded-xl bg-[#050611]/90 border border-[#743CFF]/45 space-y-1">
@@ -551,10 +551,10 @@ export const HomeView: React.FC = () => {
                       LEAGUE 2 LEADER
                     </div>
                     <div className="font-display font-black text-sm text-white truncate">
-                      #1 SHAMOOSHAK
+                      #1 AFTABESAZI
                     </div>
-                    <div className="text-[11px] font-mono-numbers text-emerald-400 font-bold">
-                      16 PTS (5W 1D · GD +12)
+                    <div className="text-[11px] font-mono-numbers text-[#C5A6FF] font-bold">
+                      22 PTS (8P · 7W)
                     </div>
                   </div>
                 </div>
